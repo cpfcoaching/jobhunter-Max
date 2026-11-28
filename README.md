@@ -1,5 +1,3 @@
-
-
 # 🎯 JobHunter Max
 
 > **The Ultimate Job Search Companion** - Combining manual tracking precision with AI-powered intelligence

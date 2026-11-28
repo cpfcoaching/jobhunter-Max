@@ -16,5 +16,8 @@
     "mammoth": "^1.12.1",
     "multer": "^2.2.0",
     "pdfreader": "^3.0.8"
+  },
+  "overrides": {
+    "pdf2json": "^4.1.1"
   }
 }
