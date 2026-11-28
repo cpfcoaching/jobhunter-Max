@@ -6,6 +6,14 @@ import { defaultModel } from '../types/ai';
 import type { JobSearchFilters } from '../types/jobSearch';
 import { defaultJobSearchFilters } from '../types/jobSearch';
 import type { SkillProfile } from '../types/skillProfile';
+import {
+    applyUndoCsvImport,
+    planCsvImport,
+    type ColumnMapping,
+    type CsvImportSummary,
+    type CsvImportUndoRecord,
+    type ParsedCsv,
+} from '../utils/csvImport';
 
 interface JobStore {
     companies: Company[];
@@ -50,11 +58,15 @@ interface JobStore {
     addCommunication: (companyId: string, contactId: string, communication: Omit<Communication, 'id' | 'companyId' | 'contactId'>) => void;
     updateCommunication: (companyId: string, contactId: string, communicationId: string, updates: Partial<Communication>) => void;
     deleteCommunication: (companyId: string, contactId: string, communicationId: string) => void;
+
+    // CSV import & undo
+    importCsvData: (parsed: ParsedCsv, mapping: ColumnMapping) => { summary: CsvImportSummary; undoRecord: CsvImportUndoRecord };
+    undoCsvImport: (undoRecord: CsvImportUndoRecord) => void;
 }
 
 export const useJobStore = create<JobStore>()(
     persist(
-        (set) => ({
+        (set, get) => ({
             companies: [],
             appointments: [],
             resumes: [],
@@ -348,6 +360,16 @@ export const useJobStore = create<JobStore>()(
                         }
                         : company
                 ),
+            })),
+
+            importCsvData: (parsed, mapping) => {
+                const plan = planCsvImport(parsed, mapping, get().companies);
+                set({ companies: plan.updatedCompanies });
+                return { summary: plan.summary, undoRecord: plan.undoRecord };
+            },
+
+            undoCsvImport: (undoRecord) => set((state) => ({
+                companies: applyUndoCsvImport(state.companies, undoRecord),
             })),
         }),
         {

@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search, Upload } from 'lucide-react';
 import { useJobStore } from '../store/useJobStore';
 import { CompanyCard } from '../components/CompanyCard';
 import { AddCompanyForm } from '../components/AddCompanyForm';
+import { CsvImportModal } from '../components/CsvImportModal';
 
 export const CompanyList: React.FC = () => {
     const { companies } = useJobStore();
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [isImportModalOpen, setIsImportModalOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
 
     // Sort companies by effective rating (descending)
@@ -25,13 +27,24 @@ export const CompanyList: React.FC = () => {
                     <h2 className="text-3xl font-bold text-white">Target Companies</h2>
                     <p className="text-gray-400 mt-1">Track and prioritize your potential employers</p>
                 </div>
-                <button
-                    onClick={() => setIsAddModalOpen(true)}
-                    className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg font-medium shadow-lg shadow-blue-500/20 transition-all hover:scale-105"
-                >
-                    <Plus size={20} />
-                    Add Company
-                </button>
+                <div className="flex flex-wrap items-center gap-3">
+                    <button
+                        type="button"
+                        onClick={() => setIsImportModalOpen(true)}
+                        className="flex items-center gap-2 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                    >
+                        <Upload size={18} />
+                        Import CSV
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setIsAddModalOpen(true)}
+                        className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg font-medium shadow-lg shadow-blue-500/20 transition-all hover:scale-105"
+                    >
+                        <Plus size={20} />
+                        Add Company
+                    </button>
+                </div>
             </div>
 
             <div className="mb-6 relative">
@@ -69,6 +82,10 @@ export const CompanyList: React.FC = () => {
 
             {isAddModalOpen && (
                 <AddCompanyForm onClose={() => setIsAddModalOpen(false)} />
+            )}
+
+            {isImportModalOpen && (
+                <CsvImportModal onClose={() => setIsImportModalOpen(false)} />
             )}
         </div>
     );

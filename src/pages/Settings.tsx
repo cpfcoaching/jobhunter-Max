@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useJobStore } from '../store/useJobStore';
-import { Settings as SettingsIcon, Brain, Mail, Linkedin, CheckCircle, XCircle, Download, Lock } from 'lucide-react';
+import { Settings as SettingsIcon, Brain, Mail, Linkedin, CheckCircle, XCircle, Download, Lock, Upload } from 'lucide-react';
 import { fetchOllamaModels, checkIfOllamaModelIsRunning, keepOllamaModelAlive } from '../utils/ai';
 import { storeApiKey, checkApiKey, deleteApiKey } from '../utils/backend-api';
+import { downloadWorkspaceData } from '../utils/dataExport';
 import type { AiProvider } from '../types/ai';
 import { ModelManagement } from '../components/ModelManagement';
+import { CsvImportModal } from '../components/CsvImportModal';
 
 type ApiKeyProvider = Exclude<AiProvider, 'ollama'>;
 
@@ -19,6 +21,7 @@ const DEFAULT_MODELS: Record<AiProvider, string> = {
 
 export const Settings: React.FC = () => {
     const { aiSettings, updateAiSettings } = useJobStore();
+    const [isImportModalOpen, setIsImportModalOpen] = useState(false);
     const [selectedProvider, setSelectedProvider] = useState<AiProvider>(aiSettings.provider);
     const [selectedModel, setSelectedModel] = useState<string | undefined>(aiSettings.model);
     const [ollamaModels, setOllamaModels] = useState<string[]>([]);
@@ -810,20 +813,49 @@ export const Settings: React.FC = () => {
                     <h3 className="text-xl font-bold text-white mb-4">Data Management</h3>
 
                     <div className="space-y-4">
-                        <button className="px-6 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-medium transition-colors">
-                            Export Data
-                        </button>
+                        <div className="flex flex-wrap gap-3">
+                            <button
+                                type="button"
+                                onClick={() => setIsImportModalOpen(true)}
+                                className="flex items-center gap-2 px-6 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-medium transition-colors"
+                            >
+                                <Upload size={18} />
+                                Import CSV
+                            </button>
 
-                        <button className="px-6 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg font-medium transition-colors">
-                            Clear All Data
-                        </button>
+                            <button
+                                type="button"
+                                onClick={() => downloadWorkspaceData(useJobStore.getState())}
+                                className="flex items-center gap-2 px-6 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-medium transition-colors"
+                            >
+                                <Download size={18} />
+                                Export Data
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    if (window.confirm('Clear all locally stored data? This cannot be undone.')) {
+                                        localStorage.clear();
+                                        window.location.reload();
+                                    }
+                                }}
+                                className="px-6 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg font-medium transition-colors"
+                            >
+                                Clear All Data
+                            </button>
+                        </div>
 
                         <p className="text-sm text-gray-400">
-                            Export your data as JSON or clear all stored information.
+                            Import companies and applications from CSV, export your data as JSON, or clear all stored information.
                         </p>
                     </div>
                 </div>
             </div>
+
+            {isImportModalOpen && (
+                <CsvImportModal onClose={() => setIsImportModalOpen(false)} />
+            )}
         </div>
     );
 };
